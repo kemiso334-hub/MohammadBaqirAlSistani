@@ -26,6 +26,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Generate Gradle wrapper
+        run: gradle wrapper --gradle-version 8.8
+
       - name: Accept Android SDK licenses
         run: |
           yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses
