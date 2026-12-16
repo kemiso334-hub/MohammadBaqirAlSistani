@@ -13,9 +13,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
 
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -25,6 +22,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Accept Android SDK licenses
         run: |
@@ -37,22 +37,12 @@ jobs:
       - name: Install Vulkan shader compiler
         run: sudo apt-get update && sudo apt-get install -y glslc
 
-      - name: Make build.sh executable
-        run: chmod +x build.sh
-
-      - name: Run build script
-        run: |
-          ./build.sh 2>&1 | tee build.log
-          if [ $? -ne 0 ]; then
-            echo "⚠️ Build had warnings - checking for partial output"
-            ls -la build/ 2>/dev/null || echo "No build/ directory"
-          fi
+      - name: Build debug APK with Gradle
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
         with:
           name: baqiralisiani-apk
-          path: |
-            build/*.apk
-            build.log
+          path: app/build/outputs/apk/debug/*.apk
           retention-days: 7
