@@ -22,7 +22,9 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.karrar.shiatipdf.PdfViewerActivity;
+import android.net.Uri;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -432,10 +434,18 @@ public class BooksActivity extends Activity {
                     mainHandler.post(new Runnable() {
                         @Override public void run() {
                             try { progress.dismiss(); } catch (Exception ignored) {}
-                            Intent intent = new Intent(BooksActivity.this, PdfViewerActivity.class);
-                            intent.putExtra("pdf_path", dest.getAbsolutePath());
-                            intent.putExtra("pdf_name", book.file);
-                            startActivity(intent);
+                            Uri pdfUri = Uri.fromFile(dest);
+                            Intent intent = new Intent(Intent.ACTION_VIEW);
+                            intent.setDataAndType(pdfUri, "application/pdf");
+                            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            // Check if there's an app to handle PDF
+                            PackageManager pm = getPackageManager();
+                            if (intent.resolveActivity(pm) != null) {
+                                startActivity(intent);
+                            } else {
+                                Toast.makeText(BooksActivity.this,
+                                        "لا يوجد تطبيق لقراءة ملفات PDF", Toast.LENGTH_LONG).show();
+                            }
                         }
                     });
                 } catch (final Exception e) {
