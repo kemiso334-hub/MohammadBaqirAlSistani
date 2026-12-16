@@ -26,7 +26,7 @@ import android.widget.Toast;
 
 import android.net.Uri;
 import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
+import androidx.core.content.FileProvider;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -436,7 +436,10 @@ public class BooksActivity extends Activity {
                     mainHandler.post(new Runnable() {
                         @Override public void run() {
                             try { progress.dismiss(); } catch (Exception ignored) {}
-                            Uri pdfUri = Uri.fromFile(dest);
+                            Uri pdfUri = FileProvider.getUriForFile(
+                                    BooksActivity.this,
+                                    getPackageName() + ".fileprovider",
+                                    dest);
                             Intent intent = new Intent(Intent.ACTION_VIEW);
                             intent.setDataAndType(pdfUri, "application/pdf");
                             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
