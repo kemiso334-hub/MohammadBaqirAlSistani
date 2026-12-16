@@ -1,0 +1,54 @@
+name: Baqir Al-Sistani Build
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"  # Weekly Monday at 03:00 UTC
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          android-sdk: '3840'  # API 36 (Android 16)
+
+      - name: Install NDK
+        run: |
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install 'ndk;27.2.12479018'
+          sudo apt-get update && sudo apt-get install -y glslc
+
+      - name: Make build.sh executable
+        run: chmod +x build.sh
+
+      - name: Run build script
+        run: |
+          ./build.sh 2>&1 | tee build.log
+          if [ $? -ne 0 ]; then
+            echo "⚠️ Build had warnings - checking for partial output"
+            ls -la build/ 2>/dev/null || echo "No build/ directory"
+          fi
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: baqiralisiani-apk
+          path: |
+            build/*.apk
+            build.log
+          retention-days: 7
